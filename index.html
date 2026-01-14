@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jogo da Memória - Protagonistas de Anime</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #111, #222);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }.container {
+  max-width: 900px;
+  width: 100%;
+  padding: 20px;
+  text-align: center;
+}
+
+h1 {
+  margin-bottom: 10px;
+}
+
+p {
+  opacity: 0.8;
+  font-size: 14px;
+}
+
+.game {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  padding-top: 130%;
+  cursor: pointer;
+  perspective: 1000px;
+}
+
+.card-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.6s;
+  transform-style: preserve-3d;
+}
+
+.card.flip .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front,
+.card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 14px;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+.card-front {
+  background: #444;
+}
+
+.card-back {
+  background: #1e90ff;
+  transform: rotateY(180deg);
+  text-align: center;
+}
+
+.matched .card-inner {
+  transform: rotateY(180deg);
+}
+
+.matched .card-back {
+  background: #2ecc71;
+}
+
+button {
+  margin-top: 20px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #ff4757;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🧠 Jogo da Memória – Protagonistas de Anime</h1>
+    <p>Encontre todos os pares. Você pode trocar os nomes por imagens depois.</p><div class="game" id="game"></div>
+
+<button onclick="startGame()">Reiniciar jogo</button>
+
+  </div>  <script>
+    const characters = [
+      'Yuuji Itadori',
+      'Asta',
+      'Goku',
+      'Meliodas',
+      'Deku',
+      'Kirito',
+      'Gabimaru',
+      'Eren Yeager',
+      'Sung Jin-Woo',
+      'Rudo Surebrec',
+      'Hiei',
+      'Gintoki',
+      'Ichigo Kurosaki',
+      'Isagi Yoichi',
+      'Monkey D. Luffy',
+      'Kuroko Tetsuya',
+      'Tanjiro Kamado',
+      'Shoyo Hinata',
+      'Gon Freecss',
+      'Shinji Ikari',
+      'Natsu Dragneel',
+      'Shinra Kusakabe',
+      'Frieren',
+      'Shirou Emiya'
+    ];
+
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = false;
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startGame() {
+      const game = document.getElementById('game');
+      game.innerHTML = '';
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+
+      const cards = shuffle([...characters, ...characters]);
+
+      cards.forEach(name => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.dataset.name = name;
+
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="card-front">?</div>
+            <div class="card-back">${name}</div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => flipCard(card));
+        game.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (lockBoard) return;
+      if (card === firstCard) return;
+      if (card.classList.contains('matched')) return;
+
+      card.classList.add('flip');
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      checkMatch();
+    }
+
+    function checkMatch() {
+      const isMatch = firstCard.dataset.name === secondCard.dataset.name;
+
+      if (isMatch) {
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+        resetTurn();
+      } else {
+        lockBoard = true;
+        setTimeout(() => {
+          firstCard.classList.remove('flip');
+          secondCard.classList.remove('flip');
+          resetTurn();
+        }, 1000);
+      }
+    }
+
+    function resetTurn() {
+      [firstCard, secondCard] = [null, null];
+      lockBoard = false;
+    }
+
+    startGame();
+  </script></body>
+</html>
